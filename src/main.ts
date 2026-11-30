@@ -5,7 +5,7 @@ import { AppModule } from "./app.module.js";
 import { crearPipeValidacion } from "./comun/error-api.js";
 import { comprobarSinSecretoDeServicio, leerEnv } from "./config/env.js";
 
-async function bootstrap() {
+async function crearApp() {
   comprobarSinSecretoDeServicio();
   const env = leerEnv();
   if (env.twelveDataApiKey === null) {
@@ -20,6 +20,17 @@ async function bootstrap() {
   app.enableCors({ origin: env.origenWeb });
   // Validación con Zod (Standard Schema); los fallos salen en formato ErrorApi.
   app.useGlobalPipes(crearPipeValidacion());
+  return { app, env };
+}
+
+const { app, env } = await crearApp();
+
+// En Vercel (`VERCEL=1`) no se escucha puerto: la plataforma importa este
+// módulo y usa el `default` como handler (req, res). Fuera de Vercel, servidor normal.
+if (process.env.VERCEL) {
+  await app.init();
+} else {
   await app.listen(env.puerto);
 }
-await bootstrap();
+
+export default app.getHttpAdapter().getInstance();

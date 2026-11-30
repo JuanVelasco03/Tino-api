@@ -16,3 +16,7 @@
 .DS_Store
 *.pem
 npm-debug.log*
+
+# Vercel CLI y Supabase CLI (locales)
+.vercel
+supabase/.temp
